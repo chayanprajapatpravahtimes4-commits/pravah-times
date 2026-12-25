@@ -1,0 +1,51 @@
+name: Pravah Times
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test (publish nahi hoga)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pravah-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check
+        id: g
+        run: |
+          pip install -q requests
+          python bot.py gate
+        env:
+          TEST_MODE: ${{ inputs.test }}
+      - name: Tools install
+        if: steps.g.outputs.go == 'true'
+        run: |
+          pip install -q playwright
+          playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji
+      - name: Post
+        if: steps.g.outputs.go == 'true'
+        run: python card.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          TEST_MODE: ${{ inputs.test }}
+          GITHUB_TOKEN: ${{ github.token }}
