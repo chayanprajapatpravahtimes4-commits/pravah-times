@@ -133,6 +133,75 @@ fit();
 </script></body></html>"""
 
 
+TEAMS = [  # (shabd, c1, c2, highlight) - headline mein jo team aaye uska rang
+    ("पाकिस्तान", "#0b7d3b", "#032a14", "#ffd166"),
+    ("ऑस्ट्रेलिया", "#d9a800", "#3a2f00", "#00a859"),
+    ("इंग्लैंड", "#c8102e", "#3a0610", "#ffd166"),
+    ("दक्षिण अफ्रीका", "#0a8f4e", "#04281a", "#ffc400"),
+    ("न्यूजीलैंड", "#222222", "#000000", "#ffffff"),
+    ("चेन्नई", "#f2a900", "#3a2a00", "#0b4ea2"),
+    ("मुंबई इंडियंस", "#0b63c5", "#06204a", "#d4af37"),
+    ("बेंगलुरु", "#d4202c", "#2a0509", "#ffc400"),
+    ("कोलकाता", "#4b2a8a", "#1a0d33", "#f2c200"),
+]
+DEFAULT_TEAM = ("#1259c3", "#061a4a", "#ff9f1c")  # bharat / baaki
+
+
+def team_colors(text):
+    for w, c1, c2, hi in TEAMS:
+        if w in text:
+            return c1, c2, hi
+    return DEFAULT_TEAM
+
+
+PAGE_CRICKET = """<!doctype html><html><head><meta charset="utf-8"><style>
+__FONTS__
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;--c1:__C1__;--c2:__C2__;--hi:__HI__;
+ background:linear-gradient(180deg,var(--c1) 0%,var(--c2) 55%,#05070d 100%);
+ font-family:'MuktaCard','Noto Sans Devanagari','Noto Sans',sans-serif}
+body>*{position:absolute}
+svg.s{left:0;top:0;width:1080px;height:1350px}
+.logo{left:32px;top:30px;width:388px;height:120px;background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center;padding:8px 20px}
+.logo img{display:block;height:104px;max-width:348px;object-fit:contain}
+.play{left:766px;top:52px;width:270px;height:76px;color:#fff}
+.play .a{position:absolute;left:80px;top:14px;font:500 20px/22px 'MuktaCard',sans-serif}
+.play .b{position:absolute;left:80px;top:38px;font:700 29px/34px 'PoppinsCard',sans-serif}
+.photo{left:44px;top:190px;width:992px;height:700px;border-radius:26px;border:8px solid var(--hi);background-size:cover;background-position:center;background-color:#101a30}
+.fol{left:836px;top:214px;width:176px;height:58px;border:3px solid #fff;border-radius:29px;background:#1877f2;color:#fff;text-align:center;font:700 30px/52px 'PoppinsCard',sans-serif}
+.rib{left:146px;top:857px;height:58px;font:800 36px/58px 'MuktaCard',sans-serif;color:#111;white-space:nowrap}
+.box{left:44px;top:938px;width:992px;height:258px;background:#fff;border-radius:30px;padding:30px 36px 30px 40px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.bar{left:44px;top:968px;width:14px;height:198px;border-radius:7px;background:var(--c1)}
+#text{font-weight:800;line-height:1.3;color:#0b1430;overflow-wrap:anywhere;padding-left:0}
+#text b{color:#b3121f;font-weight:800}
+.pill{left:44px;top:1236px;width:330px;height:68px;border-radius:34px;background:var(--hi);color:#111;text-align:center;font:700 28px/68px 'PoppinsCard',sans-serif}
+.app{left:404px;top:1236px;width:632px;height:68px;border-radius:34px;background:#000;border:2px solid #fff;color:#fff;text-align:center;font:800 31px/64px 'MuktaCard',sans-serif;padding-left:40px}
+</style></head><body>
+<svg class="s" viewBox="0 0 1080 1350">
+ <rect x="766" y="52" width="270" height="76" rx="16" fill="#000" stroke="#fff" stroke-width="3"/>
+ <path d="M790 68L828 90L790 112Z" fill="#00e676"/>
+</svg>
+<div class="logo">__LOGO__</div>
+<div class="play"><div class="a" style="left:80px">डाउनलोड ऐप</div><div class="b">Google Play</div></div>
+<div class="photo" style="background-image:url(__IMG__)"></div>
+<div class="fol">+ Follow</div>
+<svg class="s" viewBox="0 0 1080 1350">
+ <path d="M74 852H560L530 920H44Z" style="fill:var(--hi)"/>
+ <circle cx="102" cy="886" r="24" fill="#b3121f"/>
+ <path d="M92 866V906M112 866V906" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+</svg>
+<div class="rib">क्रिकेट अपडेट</div>
+<div class="box" id="box"><div id="text">__HEAD__</div></div>
+<div class="bar"></div>
+<div class="pill">PravahTimes.com</div>
+<div class="app"><svg viewBox="0 0 32 36" style="position:absolute;left:34px;top:14px;width:32px;height:36px"><path d="M0 0L32 18L0 36Z" fill="#00e676"/></svg>Play Store से ऐप डाउनलोड करें</div>
+<script>
+function fit(){const t=document.getElementById('text'),b=document.getElementById('box');
+ let s=68;while(s>34){t.style.fontSize=s+'px';if(b.scrollHeight<=b.clientHeight+1)break;s-=2}}
+fit();
+</script></body></html>"""
+
+
 def split_emoji(line):
     """Line ke shuru ka emoji alag, baaki text alag."""
     i = 0
@@ -219,7 +288,7 @@ def ai_background(cat):
     """Cloudflare FLUX (free) se khabar ke hisaab ka background. Gadbad ho to None (seedha purana card)."""
     acc, tok = os.getenv("CF_ACCOUNT_ID"), os.getenv("CF_API_TOKEN")
     item = CAT.get("item")
-    if not acc or not tok or not item or not wants_ai():
+    if not acc or not tok or not item or not (wants_ai() or cat == "cricket"):
         return None
     try:
         prompt = image_prompt(item, cat)
@@ -234,14 +303,19 @@ def ai_background(cat):
         return None
 
 
-def render(post, link, logo=None, bg=None):
+def render(post, link, logo=None, bg=None, cricket=False):
     from playwright.sync_api import sync_playwright
     icon, head, points = parse(post)
     pts = ""
     if points and len(head.split()) + len(points[0][1].split()) <= 26:
         head = head.rstrip(" .।") + "। " + points[0][1]
     logo_html = load_logo() if logo is None else logo
-    if bg:
+    if bg and cricket:
+        c1, c2, hi = team_colors(head)
+        page = (PAGE_CRICKET.replace("__FONTS__", font_css()).replace("__HEAD__", hook_html(head, icon))
+                .replace("__LOGO__", logo_html).replace("__IMG__", bg)
+                .replace("__C1__", c1).replace("__C2__", c2).replace("__HI__", hi))
+    elif bg:
         page = (PAGE_AI.replace("__FONTS__", font_css()).replace("__HEAD__", hook_html(head, icon))
                 .replace("__LOGO__", logo_html).replace("__IMG__", bg)
                 .replace("__W1__", _wave(158, .5, False)).replace("__W2__", _wave(1350, 1, True)))
@@ -300,6 +374,8 @@ def write_post(item, category):
             print(f"Card test OK: {len(ai) // 1024} KB")
             save_preview("card-ai.jpg", ai)
             save_preview("card-plain.jpg", render(post, item["link"]))
+            if category == "cricket":
+                save_preview("card-cricket.jpg", render(post, item["link"], bg=ai_background(category), cricket=True))
         except Exception as e:
             print(f"Card ERROR: {e}")
     return post
@@ -309,7 +385,7 @@ def publish(text, link):
     token = os.environ["THREADS_TOKEN"]
     up = None
     try:
-        up = upload(render(text, link, bg=ai_background(CAT['now'])))
+        up = upload(render(text, link, bg=ai_background(CAT['now']), cricket=CAT['now'] == 'cricket'))
         time.sleep(10)
         r = requests.post(bot.THREADS + "threads", timeout=60, data={
             "media_type": "IMAGE", "image_url": up, "text": text, "access_token": token})
