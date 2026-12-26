@@ -68,11 +68,12 @@ CATS = {
     "international": {"own": [AMAR + "world.xml"], "words": WORLD_WORDS},
 }
 # 40 slots (har 30 minute, subah 6 se raat 2 baje tak): indore 2, mp 2, politics 3, international 2, cricket 2, baaki India trending
-SPECIAL = {4: "politics", 20: "politics", 34: "politics",
-           6: "indore", 26: "indore", 12: "mp", 30: "mp", 16: "international", 38: "international",
-           2: "cricket", 8: "cricket", 10: "cricket", 14: "cricket", 22: "cricket",
-           28: "cricket", 32: "cricket", 36: "cricket"}
-PLAN = [SPECIAL.get(i, "trending") for i in range(40)]
+# 36 slot: subah 6:00 se raat 11:30 tak. Zyada reach wale ghante (7-9 subah, 7-10 shaam) mein bade vishay.
+SPECIAL = {2: "politics", 8: "politics", 26: "politics", 30: "politics",
+           4: "cricket", 10: "cricket", 12: "cricket", 16: "cricket", 20: "cricket",
+           24: "cricket", 28: "cricket", 32: "cricket", 34: "cricket",
+           6: "indore", 22: "mp", 14: "international", 33: "international"}
+PLAN = [SPECIAL.get(i, "trending") for i in range(36)]
 
 # Aarop aur sensitive khabrein auto-post nahi hongi
 SKIP = ["आरोप", "रेप", "दुष्कर्म", "बलात्कार", "आत्महत्या", "सुसाइड", "खुदकुशी", "अश्लील", "यौन",
@@ -187,11 +188,16 @@ def fetch(category):
     return [i for _, i in items]
 
 
+ROUNDUP = re.compile(r"बड़ी खबरें|बड़ी खबर[ -]|आज की ताज़ा|आज की ताजा|आज की खास|आज की मह|टॉप ?\d+|top ?\d+|top news|headlines|"
+                     r"हेडलाइंस|बुलेटिन|लाइव अपडेट|live updates|live blog|दिनभर की|एक नज़र|एक नजर|राशिफल|पंचांग|"
+                     r"मौसम का हाल|सोने.चांदी का भाव|today's news|news today|खबरें एक साथ|खबरें एक जगह", re.I)
+
+
 def candidates(category, used, titles=(), minlen=150):
     out = []
     for item in fetch(category):
         text = item["title"] + " " + item["description"]
-        if item["link"] in used or any(word in text for word in SKIP):
+        if item["link"] in used or any(word in text for word in SKIP) or ROUNDUP.search(item["title"]):
             continue
         if any(similar(item["title"], t) for t in titles):
             continue
@@ -227,6 +233,11 @@ def check_feeds():
 def write_post(item, category):
     global DOWN
     prompt = f"""Tum Hindi news page "Pravah Times" ke editor ho. Neeche di gayi khabar par Threads post likho.
+SABSE PEHLE tay karo: kya yeh khabar badi, mahatvpurn aur logon ko pasand aane layak (viral ho sakne wali) hai?
+Agar yeh chhoti ya routine hai, sirf kisi website ka "aaj ki badi khabrein / roundup / live update / rashifal" jaisa sankalan hai,
+ya logon ko isse shayad hi fark pade, to poore jawab mein sirf ek shabd likho: SKIP
+{'International khabar tabhi lo jab Bharat ko asar kare ya poori duniya mein badi ho.' if category == 'international' else ''}
+Layak ho to aage ke niyam se post likho.
 Niyam:
 - Aasaan bolchaal wali Hindi (Devanagari).
 - Sirf di gayi jankari use karo. Apni taraf se koi fact, number, naam ya andaaza mat jodo.
@@ -236,12 +247,12 @@ Niyam:
   emoji + chhota dhamakedar headline (jaise "🚨 मध्य प्रदेश में फिर बढ़ी ठंड!"),
   agli line emoji se shuru, 2-3 chhote vakya jisme asli baat (kya, kahan, kab, kitna),
   khali line, emoji + ek line ki is khabar mein aage kya,
-  khali line, "💬" ke saath logon se ek aasaan sawaal,
-  khali line, 2-3 hashtags aur #PravahTimes.
+  khali line, "💬" ke saath logon se ek aasaan sawaal jiska jawab chhota ho (jaise "हाँ या ना?" ya do vikalp mein se ek) taaki log comment mein bata sakein,
+  khali line, sirf EK hashtag khabar ke sabse bade vishay ka (jaise #Cricket ya #Indore) aur #PravahTimes.
 - Maut ya haadse ki khabar mein sawaal aur jashn wale emoji mat lagao.
 - "बड़ी खबर सामने आई है" jaisi khokhli lines nahi, seedha asli baat batao.
 - Kul 380 characters se kam.
-- Poori post mein sirf ek sawaal (💬 wala). Emoji khabar se match karein.
+- Poori post mein sirf ek sawaal (💬 wala), seedha aur nirpaksh, "like/share/repost karo" jaisi baat kabhi nahi. Emoji khabar se match karein.
 - Pehli line (headline) 8-12 shabd ki, poori asli baat batane wali ho (kaun, kya hua, kahan/kitna), taaki sirf headline padhkar khabar samajh aaye. Adhoori ya sirf 'dhamakedar' line nahi. Sahi, saaf Hindi, koi jhooth ya clickbait nahi.
 - Khabar angrezi mein ho to bhi post Hindi mein likho; naam (khilaadi, team, jagah) sahi Hindi spelling mein.
 - Sirf post likho, aur kuch nahi.
@@ -274,6 +285,9 @@ Jankari: {item['description']}"""
         DOWN = True
         return None
     if not post:
+        return None
+    if post.strip().upper().startswith("SKIP"):
+        print("Khabar layak nahi lagi, chhodi:", item["title"][:60])
         return None
     # AI ne koi naya number joda to post reject
     extra = numbers(post) - numbers(item["title"] + " " + item["description"])
@@ -335,7 +349,7 @@ def main():
         except Exception as e:
             print(f"Feed problem ({cat}): {e}")
             continue
-        for item in items[:3]:
+        for item in items[:5]:
             post = write_post(item, cat)
             if DOWN:
                 return
