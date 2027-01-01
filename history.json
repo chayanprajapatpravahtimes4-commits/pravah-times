@@ -123,7 +123,8 @@
   "https://www.tv9hindi.com/india/haryana-governor-aseem-ghosh-removed-political-turmoil-4009263.html",
   "https://www.tv9hindi.com/business/atm-failed-transaction-banks-ordered-to-pay-rs-87000-compensation-after-rs-10000-debited-4009295.html",
   "https://www.amarujala.com/madhya-pradesh/indore/indore-the-last-day-of-the-year-was-cold-nighttime-temperatures-also-dropped-and-the-cold-weather-is-set-to-2027-01-01",
-  "https://navbharattimes.indiatimes.com/world/pakistan/islamabad-first-cashless-bazar-pakistan-shahbaz-sharif-govt-digital-payment/articleshow/137214892.cms"
+  "https://navbharattimes.indiatimes.com/world/pakistan/islamabad-first-cashless-bazar-pakistan-shahbaz-sharif-govt-digital-payment/articleshow/137214892.cms",
+  "https://navbharattimes.indiatimes.com/india/ganga-water-treaty-between-india-and-bangladesh-sheikh-hasina-tarique-rahman/articleshow/137216511.cms"
  ],
  "titles": [
   "देपालपुर विवाद: राजेंद्र चौधरी के समर्थन में इंदौर में शक्ति प्रदर्शन, लालबाग से कलेक्टोरेट तक निकली न्याय यात्रा, विधायक मनोज पटेल पर कार्रवाई की मांग",
@@ -249,11 +250,12 @@
   "क्यों हटाए गए हरियाणा के राज्यपाल असीम घोष? मंत्री बोले- हमें भी नहीं पता, मीडिया से तो जानकारी मिली",
   "ATM से कैश नहीं निकला, खाते से कट गए ₹10,000! अब बैंकों को देना होगा ₹87,000 का मुआवजा-जानें पूरा मामला",
   "इंदौर: साल का अंतिम दिन रहा सर्द, रात का तापमान भी लुढ़का, बरकरार रहेगा सर्द मौसम",
-  "इस्लामाबाद को दुनिया की पहली कैशलेस राजधानी बना पाएंगे शहबाज? सरकार की डेडलाइन खत्म, चुनौती बरकरार"
+  "इस्लामाबाद को दुनिया की पहली कैशलेस राजधानी बना पाएंगे शहबाज? सरकार की डेडलाइन खत्म, चुनौती बरकरार",
+  "गंगा जल संधि पर नई दिल्ली-ढाका में अब तक नहीं बनी बात, 30 साल पुराना समझौता खत्म; बांग्लादेश को पानी देगा भारत?"
  ],
- "last_slot": "2027-01-01#8",
- "last_time": 1798779035.2270484,
- "count": 5,
+ "last_slot": "2027-01-01#10",
+ "last_time": 1798782581.8194463,
+ "count": 6,
  "day": "2027-01-01",
- "fmt": "seedha"
+ "fmt": "bullet"
 }
